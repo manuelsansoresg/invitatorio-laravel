@@ -74,9 +74,13 @@ test('an administrator can clone an invitation as an independent editable draft'
 
     $this->get(route('admin.dashboard'))->assertSee('href="'.$url.'"', false);
     $this->get($url)->assertOk()->assertViewHas('invitacion', fn (Invitacion $opened) => $opened->is($clone));
-    $this->actingAs($client)->get($url)->assertNotFound();
+    $this->actingAs($client)->get($url)->assertOk();
 
-    $this->actingAsGuest()->get($url)->assertNotFound();
+    $this->actingAsGuest()->get($url)->assertOk();
+    $this->get($url.'?editor_preview=1')->assertOk();
+
+    $clone->update(['disponible' => false]);
+    $this->get($url)->assertNotFound();
     $this->get($url.'?editor_preview=1')->assertNotFound();
 });
 

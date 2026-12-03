@@ -13,7 +13,7 @@ class InvitacionController extends Controller
         $esBorrador = $invitacion->esBorrador();
         $vistaPreviaAdmin = $esBorrador && request()->user()?->isAdmin();
 
-        abort_if($esBorrador && ! $vistaPreviaAdmin, 404);
+        // La disponibilidad controla el acceso al enlace compartido, incluso para clones en borrador.
         abort_if(! $invitacion->disponible && ! $vistaPreviaAdmin, 404, 'Esta invitación no está disponible públicamente.');
 
         $blocksRelation = request()->has('editor_preview') || $invitacion->template_key === 'xv-mariana'
