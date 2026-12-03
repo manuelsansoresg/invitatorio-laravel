@@ -2714,7 +2714,7 @@
         <footer class="invite-footer" aria-label="Pie de página">
             <div class="footer-line" aria-hidden="true"></div>
             <p class="footer-family">{{ $familia }}</p>
-            <p class="footer-event">XV años · 2026</p>
+            <p class="footer-event"><a href="https://invitatorio.com.mx" target="_blank" rel="noopener" style="color: inherit; text-decoration: none; text-transform: lowercase;">invitatorio.com.mx</a></p>
         </footer>
 
     </main>
