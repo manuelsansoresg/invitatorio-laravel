@@ -12,11 +12,13 @@
 @php
     $invitacion = $invitacion ?? null;
     $isEditorPreview = request()->has('editor_preview');
-    $blocksRelation = $isEditorPreview ? 'blocks' : 'activeBlocks';
-    $blocks = $invitacion?->relationLoaded($blocksRelation)
-        ? $invitacion->{$blocksRelation}->keyBy('tipo')
+    $blocks = $invitacion?->relationLoaded('blocks')
+        ? $invitacion->blocks->keyBy('tipo')
         : collect();
-    $block = fn (string $tipo) => $blocks->get($tipo);
+    // Las invitaciones antiguas conservan las secciones fijas si no tienen un bloque configurado.
+    $isActive = fn (string $tipo) => $blocks->get($tipo)?->activo ?? true;
+    $visibleBlocks = $isEditorPreview ? $blocks : $blocks->where('activo', true);
+    $block = fn (string $tipo) => $visibleBlocks->get($tipo);
     $config = fn (string $tipo, string $key, mixed $default = null) => data_get($block($tipo)?->config_json ?? [], $key, $default);
     $mapsEmbedFromUrl = function (?string $url): ?string {
         if (! filled($url)) {
@@ -2390,6 +2392,7 @@
 
 
         {{-- 5) PADRINOS --}}
+        @if ($isActive('padrinos'))
         <section id="padrinos" class="xv-sponsors-section reveal" aria-label="Padrinos">
             <div class="xv-sponsors-card">
 
@@ -2433,6 +2436,7 @@
         </section>
 
 
+        @endif
         {{-- 6) SALÓN DE FIESTAS + GOOGLE MAPS --}}
         <section id="salon" class="invite-section reveal" aria-label="Salón de fiestas">
             <div class="section-card">
@@ -2466,6 +2470,7 @@
 
 
         {{-- 7) DRESS CODE --}}
+        @if ($isActive('dress_code'))
         <section id="dress-code" class="invite-section reveal" aria-label="Dress code">
             <div class="section-card dress-card">
                 <p class="eyebrow">Vestimenta</p>
@@ -2492,6 +2497,7 @@
         </section>
 
 
+        @endif
         {{-- 8) LLUVIA DE SOBRES --}}
         <section id="lluvia-sobres" class="invite-section reveal" aria-label="Lluvia de sobres">
             <div class="section-card lluvia-card">

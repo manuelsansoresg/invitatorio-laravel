@@ -8,7 +8,7 @@
 
     $block = fn (string $tipo) => $blocks->get($tipo);
     $config = fn (string $tipo, string $key, mixed $default = null) => data_get($block($tipo)?->config_json ?? [], $key, $default);
-    $isActive = fn (string $tipo) => ! $invitacion || $blocks->has($tipo);
+    $isActive = fn (string $tipo) => ! $invitacion || ($block($tipo)?->activo ?? false);
 
     $nombre = $invitacion?->nombre ?: 'Ana & Mateo';
     $nombreCompleto = $invitacion?->nombre_completo ?: $nombre;

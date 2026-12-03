@@ -16,7 +16,9 @@ class InvitacionController extends Controller
         abort_if($esBorrador && ! $vistaPreviaAdmin, 404);
         abort_if(! $invitacion->disponible && ! $vistaPreviaAdmin, 404, 'Esta invitación no está disponible públicamente.');
 
-        $blocksRelation = request()->has('editor_preview') ? 'blocks' : 'activeBlocks';
+        $blocksRelation = request()->has('editor_preview') || $invitacion->template_key === 'xv-mariana'
+            ? 'blocks'
+            : 'activeBlocks';
 
         $invitacion->load([
             $blocksRelation,
