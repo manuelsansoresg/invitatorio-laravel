@@ -7,6 +7,10 @@ use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    $this->actingAs(\App\Models\User::factory()->create(['role' => \App\Models\User::ROLE_ADMIN]));
+});
+
 test('the editor can hide and restore dress code and sponsors in the preview and public invitation', function (string $template, array $markers) {
     $invitation = Invitacion::query()->create([
         'nombre' => 'Lucely',

@@ -9,6 +9,10 @@ use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    $this->actingAs(\App\Models\User::factory()->create(['role' => \App\Models\User::ROLE_ADMIN]));
+});
+
 test('editor images are uploaded directly inside public', function () {
     Storage::fake('public_uploads');
     Storage::fake('public');

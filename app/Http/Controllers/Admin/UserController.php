@@ -63,6 +63,11 @@ class UserController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        abort_if($user->isProtectedAccount() && (
+            mb_strtolower(trim((string) $request->input('email'))) !== mb_strtolower($user->email)
+            || $request->input('role') !== User::ROLE_ADMIN
+            || ! $request->boolean('activo')
+        ), 403, 'Esta cuenta está protegida.');
         $data = $request->validate([
             'name'   => ['required', 'string', 'max:255'],
             'email'  => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
@@ -88,6 +93,19 @@ class UserController extends Controller
      * Cambia la contraseña del usuario. El admin la puede resetear
      * sin necesidad de la actual.
      */
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        DB::transaction(function () use ($user) {
+            $account = User::query()->lockForUpdate()->findOrFail($user->id);
+            abort_if($account->isProtectedAccount(), 403, 'Esta cuenta está protegida.');
+            $account->invitaciones()->update(['user_id' => null]);
+            DB::table('sessions')->where('user_id', $account->id)->delete();
+            $account->delete();
+        });
+
+        return redirect()->route('admin.users.index')->with('status', 'Usuario eliminado.');
+    }
+
     public function updatePassword(Request $request, User $user): RedirectResponse
     {
         $data = $request->validate([

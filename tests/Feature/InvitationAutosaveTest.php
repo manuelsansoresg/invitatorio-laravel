@@ -10,6 +10,10 @@ use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    $this->actingAs(\App\Models\User::factory()->create(['role' => \App\Models\User::ROLE_ADMIN]));
+});
+
 test('editing a field automatically persists it and refreshes the preview', function () {
     $invitation = Invitacion::query()->create([
         'nombre' => 'Mariana',

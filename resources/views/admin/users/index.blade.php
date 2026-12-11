@@ -65,6 +65,14 @@
                                    class="inline-flex items-center rounded-lg border border-border-soft bg-white px-3 py-2 text-xs font-bold text-purple-brand transition hover:border-purple-brand hover:bg-purple-soft">
                                     Gestionar
                                 </a>
+                                @if (! $u->isProtectedAccount())
+                                    <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="inline"
+                                          onsubmit="return confirm('¿Eliminar este usuario? Sus invitaciones quedarán sin asignar.');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">Eliminar</button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                     @empty

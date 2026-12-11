@@ -39,7 +39,8 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::post('/usuarios', [AdminController::class, 'storeUser'])->name('users.store');
-    Route::get('/invitaciones/{invitacion}/editar', InvitationEditor::class)->name('invitaciones.edit');
+    Route::get('/invitaciones/{invitacion}/editar', InvitationEditor::class)
+        ->where('invitacion', '[^/]+(?:/[^/]+)?')->name('invitaciones.edit');
     Route::post('/invitaciones/{invitacion}/clonar', [AdminController::class, 'cloneInvitation'])->name('invitaciones.clone');
     Route::patch('/invitaciones/{invitacion}/cliente', [AdminController::class, 'updateInvitationClient'])
         ->where('invitacion', '[^/]+(?:/[^/]+)?')
@@ -78,6 +79,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/usuarios-todos', [UserController::class, 'index'])->name('users.index');
     Route::get('/usuarios/{user}/editar', [UserController::class, 'edit'])->name('users.edit');
     Route::put('/usuarios/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('/usuarios/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::put('/usuarios/{user}/password', [UserController::class, 'updatePassword'])->name('users.password');
     Route::put('/usuarios/{user}/templates', [UserController::class, 'updateTemplates'])->name('users.templates');
     Route::post('/usuarios/{user}/suscripcion', [UserController::class, 'storeSuscripcion'])->name('users.suscripcion.store');
@@ -104,6 +106,9 @@ Route::middleware('auth')->prefix('panel')->name('panel.')->group(function () {
 
     // Invitaciones del cliente
     Route::get('/invitaciones', [PanelInvitacionController::class, 'index'])->name('invitaciones.index');
+    Route::get('/invitaciones/{invitacion}/editar', InvitationEditor::class)
+        ->where('invitacion', '[^/]+(?:/[^/]+)?')
+        ->name('invitaciones.edit');
     Route::get('/invitaciones/nueva', [PanelInvitacionController::class, 'create'])->name('invitaciones.create');
     Route::post('/invitaciones', [PanelInvitacionController::class, 'store'])->name('invitaciones.store');
     Route::get('/invitaciones/{invitacion}/datos', [PanelInvitacionController::class, 'datos'])->name('invitaciones.datos');
@@ -177,6 +182,7 @@ Route::view('/politicas-de-privacidad', 'politicas-de-privacidad')
 
 // Invitaciones digitales resueltas por slug desde la tabla invitaciones.
 Route::get('/invitacion/{invitacion}', [InvitacionController::class, 'show'])
+    ->where('invitacion', '[^/]+(?:/[^/]+)?')
     ->name('invitaciones.show');
 
 // Confirmación de asistencia — formulario del popup en la invitación.

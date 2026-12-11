@@ -6,7 +6,7 @@
             <p class="text-sm font-semibold uppercase tracking-[0.18em] text-orange-brand">Panel</p>
             <h1 class="mt-2 font-display text-3xl font-extrabold text-purple-dark">Mis invitaciones</h1>
             <p class="mt-2 max-w-2xl text-sm text-text-gray">
-                Aquí ves todas tus invitaciones. Crea una nueva, edítala mientras esté en borrador y publícala cuando esté lista.
+                Personaliza tus invitaciones y comparte el enlace con tus invitados.
             </p>
         </div>
         <a href="{{ route('panel.invitaciones.create') }}"
@@ -74,15 +74,15 @@
                                         </p>
                                     @endif
                                 @else
-                                    <span class="text-xs">—</span>
+                                    <span class="text-xs">Sin vencimiento</span>
                                 @endif
                             </td>
                             <td class="px-5 py-4 text-right">
                                 <div class="inline-flex flex-wrap justify-end gap-2">
-                                    @if ($inv->esBorrador() && $inv->template?->formato === 'web')
-                                        <a href="{{ route('admin.invitaciones.edit', $inv) }}"
+                                    @if (! in_array($inv->template?->formato, ['imagen', 'video'], true))
+                                        <a href="{{ route('panel.invitaciones.edit', $inv) }}"
                                            class="inline-flex items-center rounded-lg border border-border-soft bg-white px-3 py-2 text-xs font-bold text-purple-brand transition hover:border-purple-brand hover:bg-purple-soft">
-                                            Editar
+                                            Personalizar
                                         </a>
                                     @endif
                                     @if ($inv->esBorrador() && in_array($inv->template?->formato, ['imagen', 'video'], true))
@@ -91,7 +91,7 @@
                                             Llenar datos
                                         </a>
                                     @endif
-                                    @if ($inv->estaPublicada())
+                                    @if ($inv->disponible)
                                         <a href="{{ url('/invitacion/'.$inv->ruta) }}" target="_blank" rel="noopener"
                                            class="inline-flex items-center rounded-lg border border-border-soft bg-white px-3 py-2 text-xs font-bold text-purple-brand transition hover:border-purple-brand hover:bg-purple-soft">
                                             Ver pública

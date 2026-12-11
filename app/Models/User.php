@@ -17,7 +17,12 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, \Illuminate\Database\Eloquent\SoftDeletes;
+
+    public function isProtectedAccount(): bool
+    {
+        return mb_strtolower(trim($this->email)) === 'manuelsansoresg@gmail.com';
+    }
 
     public const ROLE_ADMIN = 'administrador';
 

@@ -40,6 +40,7 @@ class InvitationEditor extends Component
 
     public function mount(Invitacion $invitacion): void
     {
+        $this->authorizeInvitation($invitacion);
         $this->invitacion = $invitacion->load(['blocks', 'gallery']);
         $this->previewNonce = time();
 
@@ -71,6 +72,7 @@ class InvitationEditor extends Component
             'color_acento' => $this->invitacion->color_acento ?: '#C9A05A',
             'template_key' => $this->invitacion->template_key,
             'estado' => $this->invitacion->estado ?: 'borrador',
+            'fecha_caducidad' => $this->invitacion->fecha_caducidad?->format('Y-m-d'),
         ];
 
         $this->blocks = $this->invitacion->blocks
@@ -88,6 +90,17 @@ class InvitationEditor extends Component
 
         $this->loadSectionSettings();
         $this->refreshGalleryItems();
+    }
+
+    public function hydrate(): void
+    {
+        $this->authorizeInvitation($this->invitacion->fresh());
+    }
+
+    private function authorizeInvitation(?Invitacion $invitation): void
+    {
+        $user = auth()->user();
+        abort_unless($user && $invitation && ($user->isAdmin() || $invitation->user_id === $user->id), 403);
     }
 
     public function addSponsorGroup(): void
@@ -560,7 +573,7 @@ class InvitationEditor extends Component
             'form.color_secundario' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'form.color_acento' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'form.template_key' => ['nullable', 'string', 'max:255'],
-            'form.estado' => ['required', Rule::in(['borrador', 'en_edicion', 'publicada', 'pausada'])],
+            'form.estado' => ['required', Rule::in(['borrador', 'en_edicion', 'publicada', 'pausada', 'vencida', 'archivada'])],
             'blocks.*.id' => ['required', 'integer', 'exists:invitacion_bloques,id'],
             'blocks.*.titulo' => ['nullable', 'string', 'max:255'],
             'blocks.*.contenido' => ['nullable', 'string'],
@@ -576,6 +589,20 @@ class InvitationEditor extends Component
         ]);
 
         $form = $validated['form'];
+        if (auth()->user()->isAdmin()) {
+            $expiry = $this->validate(['form.fecha_caducidad' => ['nullable', 'date_format:Y-m-d']]);
+            $form['fecha_caducidad'] = filled($expiry['form']['fecha_caducidad'])
+                ? \Illuminate\Support\Carbon::parse($expiry['form']['fecha_caducidad'])->endOfDay()
+                : null;
+            if ($this->invitacion->estado === 'vencida' && (! $form['fecha_caducidad'] || $form['fecha_caducidad']->isFuture())) {
+                $form['estado'] = 'publicada';
+                $this->form['estado'] = 'publicada';
+            }
+        } else {
+            $form['estado'] = $this->invitacion->estado;
+            $form['ruta'] = $this->invitacion->ruta;
+            $form['template_key'] = $this->invitacion->template_key;
+        }
         $form['publicada_at'] = $form['estado'] === 'publicada'
             ? ($this->invitacion->publicada_at ?: now())
             : null;

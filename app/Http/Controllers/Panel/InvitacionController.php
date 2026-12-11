@@ -117,7 +117,7 @@ class InvitacionController extends Controller
         ]);
 
         // Redirigir según formato del template
-        return redirect()->route($this->rutaSiguiente($template), ['invitacion' => $invitacion->id])
+        return redirect()->route($this->rutaSiguiente($template), ['invitacion' => $invitacion])
             ->with('status', 'Invitación creada. Ya puedes personalizarla.');
     }
 
@@ -226,7 +226,7 @@ class InvitacionController extends Controller
     {
         return match ($template->formato) {
             'imagen', 'video' => 'panel.invitaciones.datos',
-            default           => 'admin.invitaciones.edit',
+            default           => 'panel.invitaciones.edit',
         };
     }
 }

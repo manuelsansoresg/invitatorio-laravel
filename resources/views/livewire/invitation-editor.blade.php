@@ -209,7 +209,7 @@
             </div>
 
             <div class="mt-4 grid grid-cols-[auto_1fr] gap-2">
-                <a href="{{ route('admin.dashboard') }}" class="grid min-h-11 place-items-center rounded-xl border border-border-soft bg-white px-4 text-sm font-bold text-purple-brand transition hover:border-purple-brand">Volver</a>
+                <a href="{{ route(auth()->user()?->isAdmin() ? 'admin.dashboard' : 'panel.invitaciones.index') }}" class="grid min-h-11 place-items-center rounded-xl border border-border-soft bg-white px-4 text-sm font-bold text-purple-brand transition hover:border-purple-brand">Volver</a>
                 <div class="grid min-h-11 place-items-center rounded-xl bg-purple-soft px-5 text-sm font-extrabold text-purple-brand">
                     <span wire:loading.remove>Guardado automático</span>
                     <span wire:loading>Guardando cambios...</span>
@@ -514,6 +514,14 @@
             </div>
 
             <div id="section-event" class="editor-card p-5 md:p-7">
+                @if (auth()->user()?->isAdmin())
+                    <label class="mb-5 block text-sm font-extrabold text-slate-800">
+                        Vencimiento de la invitación
+                        <input type="date" wire:model.live="form.fecha_caducidad" class="editor-input mt-2">
+                        <span class="mt-1 block text-xs font-medium text-slate-500">Deja la fecha vacía para mantenerla sin vencimiento.</span>
+                        @error('form.fecha_caducidad') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+                    </label>
+                @endif
                 <span class="editor-section-pill">Editando datos del evento</span>
                 <h2 class="font-display text-xl font-extrabold text-slate-900">Datos del evento</h2>
                 <p class="mt-1 text-sm font-medium text-slate-500">Cuéntales a tus invitados los detalles de tu celebración.</p>
