@@ -2133,6 +2133,38 @@
             .ubicacion-map iframe { height: 240px; }
         }
 
+
+        @media (max-width: 1023px) {
+            body {
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
+            .intro-section {
+                padding-top: max(16px, env(safe-area-inset-top, 0px));
+                padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+            }
+            .intro-image-wrap { height: clamp(160px, 30svh, 280px); }
+            .intro-content { padding: 24px 18px; }
+            .intro-title {
+                font-size: clamp(30px, 8vw, 44px);
+                overflow-wrap: anywhere;
+                margin-top: 14px;
+            }
+            .intro-divider { margin-top: 14px; }
+            .intro-name {
+                font-size: clamp(28px, 7.4vw, 40px);
+                overflow-wrap: anywhere;
+            }
+            .intro-date { margin-top: 18px; }
+            .intro-button {
+                min-height: 48px;
+                width: 100%;
+                max-width: 320px;
+                margin-top: 20px;
+            }
+            .intro-hint { margin-top: 18px; }
+        }
+
         /* ============================================================
            REDUCED MOTION
            ============================================================ */
@@ -2803,6 +2835,7 @@
                 intro.classList.add('hidden');
                 content.classList.remove('hidden');
                 document.body.classList.add('invitation-opened');
+                window.scrollTo(0, 0);
 
                 // Sincronizar el FAB con el estado real del audio
                 const music = document.getElementById('bgMusic');
